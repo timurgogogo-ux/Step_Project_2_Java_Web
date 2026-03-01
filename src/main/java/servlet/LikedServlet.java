@@ -1,0 +1,44 @@
+package servlet;
+import dao.UserDao;
+import model.User;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.*;
+import freemarker.template.Configuration;
+import freemarker.template.Template;
+import freemarker.template.TemplateException;
+
+import java.io.IOException;
+import java.io.Writer;
+import java.util.HashMap;
+import java.util.Map;
+
+@WebServlet("/liked")
+public class LikedServlet extends HttpServlet {
+
+    private UserDao userDao = new UserDao();
+    private Configuration cfg;
+
+    @Override
+    public void init() {
+        cfg = new Configuration(Configuration.VERSION_2_3_32);
+        cfg.setClassForTemplateLoading(LikedServlet.class, "/templates");
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+            throws IOException {
+
+        resp.setContentType("text/html");
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("liked", userDao.getLiked());
+
+        try (Writer out = resp.getWriter()) {
+            Template template = cfg.getTemplate("liked.ftl");
+            template.process(data, out);
+        } catch (TemplateException e) {
+            e.printStackTrace();
+        }
+    }
+}
